@@ -1309,7 +1309,7 @@ function showStudyCenter(btn){
 document.addEventListener('input',ev=>{if(ev.target?.id==='studySearch')renderStudyMaterials();});
 document.addEventListener('change',ev=>{if(ev.target?.id==='studyCategory')renderStudyMaterials();});
 
-function showOther(title,text,btn){document.getElementById('dashboard').classList.add('hidden');document.getElementById('studentDashboard').classList.add('hidden');document.getElementById('quiz').classList.add('hidden');document.getElementById('studyCenterView').classList.add('hidden');document.getElementById('otherView').classList.remove('hidden');document.getElementById('otherTitle').textContent=title;document.getElementById('otherText').textContent=text;setActive(btn)}
+function showOther(title,text,btn){document.getElementById('dashboard').classList.add('hidden');document.getElementById('studentDashboard').classList.add('hidden');document.getElementById('quiz').classList.add('hidden');document.getElementById('studyCenterView').classList.add('hidden');document.getElementById('otherView').classList.remove('hidden');const legacyPanel=document.querySelector('#otherView > .panel');if(legacyPanel)legacyPanel.classList.remove('hidden');const studyPlanContent=document.getElementById('studyPlanContent');if(studyPlanContent){studyPlanContent.classList.add('hidden');studyPlanContent.innerHTML='';}document.getElementById('otherTitle').textContent=title;document.getElementById('otherText').textContent=text;setActive(btn)}
 function showReview(btn){const t=translations[uiLang];showOther(t.reviewTitle,t.reviewText,btn)}
 function showPerformance(btn){const t=translations[uiLang];showOther(t.performanceTitle,t.performanceText,btn)}
 
