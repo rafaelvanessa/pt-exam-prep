@@ -700,12 +700,12 @@ footer{text-align:center;color:var(--muted);padding:22px;font-size:11px}
   <section id="studyCenterView" class="hidden">
     <div class="panel study-center-hero">
       <div><span class="student-kicker">PT EXAM PREP ACADEMY</span><h2 id="studyCenterTitle">Study Center</h2><p id="studyCenterIntro">Sua biblioteca de materiais para NPTE, EBP e Florida Laws & Rules.</p></div>
-      <div class="study-center-count"><strong id="studyMaterialCount">—</strong><span>materiais cadastrados</span></div>
+      <div class="study-center-count"><strong id="studyMaterialCount">—</strong><span id="studyMaterialCountLabel">materiais cadastrados</span></div>
     </div>
     <div class="panel">
       <div class="study-center-tools">
         <input id="studySearch" type="search" placeholder="Buscar material..." aria-label="Buscar material">
-        <select id="studyCategory" aria-label="Filtrar categoria"><option value="">Todas as áreas</option><option value="NPTE">NPTE + EBP</option><option value="FL_LAWS">Florida Laws & Rules</option></select>
+        <select id="studyCategory" aria-label="Filtrar categoria"><option value="" id="studyFilterAll">Todas as áreas</option><option value="NPTE">NPTE + EBP</option><option value="FL_LAWS">Florida Laws & Rules</option></select>
       </div>
       <div id="studyMaterialList" class="study-material-grid"><p>Carregando biblioteca...</p></div>
       <p id="studyCenterStatus" class="study-center-status">Materiais privados disponíveis após entrar na plataforma.</p>
@@ -1145,6 +1145,7 @@ function updateTimer(){const s=Math.floor((Date.now()-startedAt)/1000);document.
 function changeLanguages(){
  uiLang=document.getElementById('globalLanguage').value;
  const t=translations[uiLang];
+ applyStudyCenterLanguage();
  const dashText = uiLang === 'en' ? {
    studentDashTitle:'My Dashboard',
    studentDashIntro:'Track your progress as you prepare for physical therapy licensure in Florida.',
@@ -1245,34 +1246,53 @@ function changeLanguages(){
 }
 
 function escapeStudyText(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+const studyCenterCopy={
+ pt:{title:'Study Center',intro:'Sua biblioteca de materiais para NPTE, EBP e Florida Laws & Rules.',count:'materiais cadastrados',search:'Buscar material...',searchLabel:'Buscar material',filter:'Filtrar categoria',all:'Todas as áreas',loading:'Carregando biblioteca...',connected:'Biblioteca conectada ao Supabase. Os arquivos são privados e abertos por links temporários.',permission:'Verifique sua conexão e as permissões da conta.',empty:'Nenhum material encontrado para este filtro.',open:'Abrir material →',opening:'Preparando acesso...',openError:'Falha ao abrir',error:'Não foi possível abrir este arquivo: ',loadError:'Não foi possível carregar a biblioteca: ',general:'Geral',file:'Arquivo'},
+ en:{title:'Study Center',intro:'Your resource library for NPTE, EBP, and Florida Laws & Rules.',count:'materials available',search:'Search materials...',searchLabel:'Search materials',filter:'Filter category',all:'All areas',loading:'Loading library...',connected:'Library connected to Supabase. Files are private and open through temporary links.',permission:'Check your connection and account permissions.',empty:'No materials found for this filter.',open:'Open material →',opening:'Preparing access...',openError:'Could not open',error:'Unable to open this file: ',loadError:'Unable to load the library: ',general:'General',file:'File'}
+};
+function applyStudyCenterLanguage(){
+ const t=studyCenterCopy[uiLang]||studyCenterCopy.pt;
+ document.getElementById('studyCenterTitle').textContent=t.title;
+ document.getElementById('studyCenterIntro').textContent=t.intro;
+ document.getElementById('studyMaterialCountLabel').textContent=t.count;
+ const search=document.getElementById('studySearch');search.placeholder=t.search;search.setAttribute('aria-label',t.searchLabel);
+ const category=document.getElementById('studyCategory');category.setAttribute('aria-label',t.filter);
+ document.getElementById('studyFilterAll').textContent=t.all;
+ const status=document.getElementById('studyCenterStatus');
+ if(status.dataset.state==='connected')status.textContent=t.connected;
+ else if(status.dataset.state==='permission')status.textContent=t.permission;
+ if(!document.getElementById('studyCenterView').classList.contains('hidden'))renderStudyMaterials();
+}
 let studyMaterialsCache=[];
 async function loadStudyMaterials(){
  const list=document.getElementById('studyMaterialList');
  const status=document.getElementById('studyCenterStatus');
- list.innerHTML='<p>Carregando materiais...</p>';
+ const t=studyCenterCopy[uiLang]||studyCenterCopy.pt;
+ list.innerHTML='<p>'+t.loading+'</p>';
  try{
   const client=window.ptExamSupabase;
-  if(!client) throw new Error('Conexão com a biblioteca indisponível.');
+  if(!client) throw new Error('Library connection unavailable.');
   const {data,error}=await client.from('study_materials').select('id,title,category,subject,mime_type,file_size_bytes,storage_bucket,storage_path,status').eq('status','ready').order('subject',{ascending:true}).order('title',{ascending:true});
   if(error) throw error;
   studyMaterialsCache=data||[];
   document.getElementById('studyMaterialCount').textContent=studyMaterialsCache.length;
+  status.dataset.state='connected';status.textContent=(studyCenterCopy[uiLang]||studyCenterCopy.pt).connected;
   renderStudyMaterials();
-  status.textContent='Biblioteca conectada ao Supabase. Os arquivos são privados e abertos por links temporários.';
- }catch(error){list.innerHTML='<p>Não foi possível carregar a biblioteca: '+escapeStudyText(error.message)+'</p>';status.textContent='Verifique sua conexão e as permissões da conta.';}
+ }catch(error){list.innerHTML='<p>'+t.loadError+escapeStudyText(error.message)+'</p>';status.dataset.state='permission';status.textContent=t.permission;}
 }
 async function renderStudyMaterials(){
  const list=document.getElementById('studyMaterialList');
+ const t=studyCenterCopy[uiLang]||studyCenterCopy.pt;
  const query=(document.getElementById('studySearch')?.value||'').trim().toLowerCase();
  const category=document.getElementById('studyCategory')?.value||'';
  const rows=studyMaterialsCache.filter(m=>(!category||m.category===category)&&(!query||[m.title,m.subject,m.category].join(' ').toLowerCase().includes(query)));
- if(!rows.length){list.innerHTML='<p>Nenhum material encontrado para este filtro.</p>';return;}
- list.innerHTML=rows.map(m=>'<article class="study-material-card"><div class="study-material-meta">'+escapeStudyText(m.category==='FL_LAWS'?'Florida Laws & Rules':'NPTE + EBP')+' · '+escapeStudyText(m.subject||'General')+'</div><h4>'+escapeStudyText(m.title)+'</h4><div class="study-material-meta">'+escapeStudyText((m.mime_type||'Arquivo').replace('application/pdf','PDF').replace('application/vnd.openxmlformats-officedocument.wordprocessingml.document','Word'))+(m.file_size_bytes?' · '+(m.file_size_bytes/1048576).toFixed(1)+' MB':'')+'</div><a href="#" data-material-id="'+escapeStudyText(m.id)+'">Abrir material →</a></article>').join('');
+ if(!rows.length){list.innerHTML='<p>'+t.empty+'</p>';return;}
+ list.innerHTML=rows.map(m=>'<article class="study-material-card"><div class="study-material-meta">'+escapeStudyText(m.category==='FL_LAWS'?'Florida Laws & Rules':'NPTE + EBP')+' · '+escapeStudyText(m.subject||(uiLang==='en'?'General':'Geral'))+'</div><h4>'+escapeStudyText(m.title)+'</h4><div class="study-material-meta">'+escapeStudyText((m.mime_type||t.file).replace('application/pdf','PDF').replace('application/vnd.openxmlformats-officedocument.wordprocessingml.document','Word'))+(m.file_size_bytes?' · '+(m.file_size_bytes/1048576).toFixed(1)+' MB':'')+'</div><a href="#" data-material-id="'+escapeStudyText(m.id)+'">'+t.open+'</a></article>').join('');
  list.querySelectorAll('[data-material-id]').forEach(a=>a.addEventListener('click',async ev=>{
   ev.preventDefault();const material=studyMaterialsCache.find(x=>x.id===a.dataset.materialId);if(!material)return;
-  a.textContent='Preparando acesso...';
-  try{const {data,error}=await window.ptExamSupabase.storage.from(material.storage_bucket||'study-materials').createSignedUrl(material.storage_path,3600);if(error)throw error;window.open(data.signedUrl,'_blank','noopener');a.textContent='Abrir material →';}
-  catch(error){a.textContent='Falha ao abrir';document.getElementById('studyCenterStatus').textContent='Não foi possível abrir este arquivo: '+error.message;}
+  a.textContent=(studyCenterCopy[uiLang]||studyCenterCopy.pt).opening;
+  try{const {data,error}=await window.ptExamSupabase.storage.from(material.storage_bucket||'study-materials').createSignedUrl(material.storage_path,3600);if(error)throw error;window.open(data.signedUrl,'_blank','noopener');a.textContent=(studyCenterCopy[uiLang]||studyCenterCopy.pt).open;}
+  catch(error){const copy=studyCenterCopy[uiLang]||studyCenterCopy.pt;a.textContent=copy.openError;document.getElementById('studyCenterStatus').textContent=copy.error+error.message;}
  }));
 }
 function showStudyCenter(btn){
