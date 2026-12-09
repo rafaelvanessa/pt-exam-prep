@@ -1385,7 +1385,7 @@ async function deleteStudyPlan(id){
  const {error}=await window.ptExamSupabase.from('study_plans').delete().eq('id',id);
  if(error){const el=document.getElementById('spStatus');if(el)el.textContent=error.message;return;}await loadStudyPlans();
 }
-function showStudyPlan(btn){const t=translations[uiLang];showOther(t.studyPlanTitle,t.studyPlanText,btn);document.getElementById('studyPlanContent').classList.remove('hidden');loadStudyPlans();}
+function showStudyPlan(btn){const t=translations[uiLang];showOther(t.studyPlanTitle,t.studyPlanText,btn);const legacyPanel=document.querySelector('#otherView > .panel');if(legacyPanel)legacyPanel.classList.add('hidden');document.getElementById('studyPlanContent').classList.remove('hidden');loadStudyPlans();}
 
 function showGlossary(btn){const t=translations[uiLang];showOther(t.glossaryTitle,t.glossaryText,btn)}
 changeLanguages();
