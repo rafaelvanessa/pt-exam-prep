@@ -905,7 +905,7 @@ async function start(type, btn) {
     document.getElementById('feedback').textContent = 'Carregando questões...';
 
     isRealExam = type === 'all';
-    const questionCount = isRealExam ? 225 : 25;
+    const questionCount = isRealExam ? 225 : 100;
 
     const result = await callExamApi('start_attempt', {
       exam_type: isRealExam ? 'NPTE_FULL' : 'NPTE_PRACTICE',
