@@ -950,7 +950,7 @@ function renderQuestion(){
 document.getElementById('question').textContent=(current+1)+'/'+(window.currentExamTotal || questions.length)+' · '+q.question[uiLang];
 
  const box=document.getElementById('options');box.innerHTML='';q.options[uiLang].forEach((o,i)=>{const b=document.createElement('button');b.className='option';b.textContent=String.fromCharCode(65+i)+'. '+o;b.onclick=()=>{selected=i;document.querySelectorAll('.option').forEach(x=>x.classList.remove('selected'));b.classList.add('selected')};box.appendChild(b)});
- document.getElementById('feedback').textContent='';document.getElementById('nextBtn').textContent=current===questions.length-1?translations[uiLang].finish:translations[uiLang].next;
+ document.getElementById('feedback').textContent='';document.getElementById('nextBtn').textContent=current===((window.currentExamTotal || questions.length)-1)?translations[uiLang].finish:translations[uiLang].next;
 }
 async function loadCurrentQuestion() {
   try {
