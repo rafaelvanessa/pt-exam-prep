@@ -13,6 +13,22 @@ button,select{font:inherit}button{cursor:pointer}
 .brand{text-align:center;padding:8px 6px 28px}.brand-mark{font-size:36px}.brand h1{font-size:23px;margin:5px 0 2px}.brand p{font-size:12px;color:#c7d7ed;margin:0}
 .nav{display:grid;gap:6px}.nav button{border:0;background:transparent;color:#eaf2ff;text-align:left;padding:12px 13px;border-radius:12px;font-size:14px;transition:.18s}
 .nav button:hover,.nav button.active{background:#2b75d1;color:white}.nav .ico{display:inline-block;width:29px;font-size:17px}
+.study-center-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;background:linear-gradient(120deg,#eaf2ff,#f2edff)}
+.study-center-hero h2{margin:8px 0;color:var(--navy);font-size:26px}
+.study-center-hero p{margin:0;color:#536783}
+.study-center-count{min-width:130px;text-align:center;padding:16px;border-radius:16px;background:#fff;color:var(--navy)}
+.study-center-count strong{display:block;font-size:30px}
+.study-center-count span{font-size:12px;color:var(--muted)}
+.study-center-tools{display:grid;grid-template-columns:1fr 220px;gap:12px;margin-bottom:18px}
+.study-center-tools input,.study-center-tools select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.study-material-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.study-material-card{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff;display:flex;flex-direction:column;gap:8px;min-height:150px}
+.study-material-card h4{margin:0;color:var(--navy);font-size:14px;line-height:1.4}
+.study-material-meta{font-size:12px;color:var(--muted)}
+.study-material-card a{margin-top:auto;color:var(--blue);font-weight:750;text-decoration:none}
+.study-center-status{font-size:12px;color:var(--muted);margin:16px 0 0}
+@media(max-width:600px){.study-center-hero{align-items:flex-start;flex-direction:column}.study-center-tools{grid-template-columns:1fr}}
+
 .sidebar-bottom{margin-top:auto;padding:18px 10px 8px;text-align:center;color:#c8d8ee}.sidebar-bottom strong{display:block;font-style:italic;font-size:18px;margin-bottom:6px}
 .side-language{margin-top:22px;border:1px solid #ffffff45;border-radius:14px;padding:12px}.side-language label{display:block;font-size:11px;color:#d5e3f5;margin:8px 0 5px}.side-language select{width:100%;padding:9px;border-radius:9px;border:1px solid #ffffff50;background:#173d6b;color:white;font-size:12px}
 main{flex:1;min-width:0;padding:20px 25px 30px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:17px}.topbar .eyebrow{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.04em}.topbar h2{font-size:27px;margin:4px 0;color:var(--navy)}.topbar p{margin:0;color:#536783;font-size:14px}
@@ -529,6 +545,7 @@ footer{text-align:center;color:var(--muted);padding:22px;font-size:11px}
     <button onclick="showPerformance(this)"><span class="ico">▥</span>Meu desempenho</button>
     <button onclick="showStudyPlan(this)"><span class="ico">▦</span>Plano de estudos</button>
     <button onclick="showGlossary(this)"><span class="ico">▤</span>Glossário</button>
+    <button onclick="showStudyCenter(this)"><span class="ico">▣</span>Study Center</button>
   </nav>
   <div class="side-language">
     <label for="globalLanguage" id="languageLabel">IDIOMA DO SITE E DAS QUESTÕES</label>
@@ -679,6 +696,21 @@ footer{text-align:center;color:var(--muted);padding:22px;font-size:11px}
 </section>
 
   <section id="quiz" class="hidden"><div class="quiz-panel"><div class="quiz-head"><h3 id="quizTitle">NPTE Practice</h3><strong id="timer">Tempo: 00:00</strong></div><p id="question"></p><div id="options"></div><button class="primary" id="nextBtn" onclick="nextQuestion()">Próxima questão</button><div id="feedback"></div></div></section>
+
+  <section id="studyCenterView" class="hidden">
+    <div class="panel study-center-hero">
+      <div><span class="student-kicker">PT EXAM PREP ACADEMY</span><h2 id="studyCenterTitle">Study Center</h2><p id="studyCenterIntro">Sua biblioteca de materiais para NPTE, EBP e Florida Laws & Rules.</p></div>
+      <div class="study-center-count"><strong id="studyMaterialCount">—</strong><span>materiais cadastrados</span></div>
+    </div>
+    <div class="panel">
+      <div class="study-center-tools">
+        <input id="studySearch" type="search" placeholder="Buscar material..." aria-label="Buscar material">
+        <select id="studyCategory" aria-label="Filtrar categoria"><option value="">Todas as áreas</option><option value="NPTE">NPTE + EBP</option><option value="FL_LAWS">Florida Laws & Rules</option></select>
+      </div>
+      <div id="studyMaterialList" class="study-material-grid"><p>Carregando biblioteca...</p></div>
+      <p id="studyCenterStatus" class="study-center-status">Materiais privados disponíveis após entrar na plataforma.</p>
+    </div>
+  </section>
   <section id="otherView" class="hidden"><div class="panel"><h3 id="otherTitle">Área de estudos</h3><p id="otherText"></p><button class="primary" id="otherBack" onclick="showDashboard()">Voltar ao início</button></div></section>
   <footer>PT Exam Prep · Plataforma independente de estudos · Conteúdo educacional</footer>
 </main>
@@ -858,12 +890,12 @@ async function loadStudentDashboard() {
 const translations={
 pt:{
 welcome:'Bem-vinda, Vanessa! 👋',brandTagline:'Prepare. Practice. Pass.',eyebrow:'LICENCIAMENTO EM FISIOTERAPIA • FLÓRIDA',languageLabel:'IDIOMA DO SITE E DAS QUESTÕES',overall:'Geral',correctMetric:'Corretas',incorrectMetric:'Incorretas',answeredMetric:'Respondidas',topicMusculo:'Musculoesquelético',topicNeuro:'Neuromuscular',topicCardio:'Cardiopulmonar',topicEbp:'EBP',topicPeds:'Pediatria',otherBack:'Voltar ao início',reviewTitle:'Revisão de questões',reviewText:'Suas questões respondidas incorretamente aparecerão aqui quando o histórico estiver conectado à sua conta.',performanceTitle:'Meu desempenho',performanceText:'Seu histórico, pontuação e progresso por disciplina serão exibidos aqui após a integração com o Supabase.',studyPlanTitle:'Plano de estudos',studyPlanText:'Aqui você poderá organizar metas semanais, disciplinas e sessões de preparação.',glossaryTitle:'Glossário',glossaryText:'Aqui ficará o glossário de termos clínicos em inglês e português.',sidebarMotivation:'Você consegue!',sidebarJourney:'Sua jornada rumo à licença na Flórida',npteTitle:'Prática NPTE',timerLabel:'Tempo',subtitle:'Sua preparação para a licença de fisioterapia começa aqui.',heroTitle:'Vamos conquistar esse objetivo!',heroText:'Estude com estratégia, pratique com confiança e acompanhe sua evolução rumo à licença de fisioterapia na Flórida.',progressTitle:'Seu progresso',
-nav:['Início','Dashboard','Praticar por tópico','Simulados completos','Revisar questões','Meu desempenho','Plano de estudos','Glossário'],
+nav:['Início','Dashboard','Praticar por tópico','Simulados completos','Revisar questões','Meu desempenho','Plano de estudos','Glossário','Study Center'],
 areas:'Áreas de preparação',npte:'Conhecimento clínico, disciplinas e Evidence-Based Practice.',laws:'Estatutos, regulamentações e conduta profissional na Flórida.',start:'▶ Começar prática',recent:'🏆 Resultados recentes',noRecent:'Nenhum simulado concluído ainda',recentInfo:'Seus resultados aparecerão aqui',synced:'Histórico sincronizado após integração',topics:'📊 Estudo por disciplina',quick:'⚡ Acesso rápido',full:'◷ Fazer simulado completo',review:'⟳ Revisar questões erradas',plan:'▦ Ver plano de estudos',stats:'▥ Consultar estatísticas',language:'🌐 Idioma',languageHelp:'Use o seletor no menu lateral para alterar o idioma de toda a plataforma e das questões.',goal:'🎯 Seu objetivo: conquistar a licença de fisioterapia na Flórida!',goalText:'Estude com inteligência, acompanhe seu progresso e prepare-se para o sucesso.',createPlan:'Criar plano de estudos →',footer:'PT Exam Prep · Plataforma independente de estudos · Conteúdo educacional',correct:'Corretas',incorrect:'Incorretas',answered:'Respondidas',next:'Próxima questão',finish:'Concluir',choose:'Selecione uma alternativa antes de continuar.',right:'✓ Correto! ',wrong:'✗ Incorreto. ',result:'Seu resultado: ',back:'Voltar ao início',time:'Tempo'
 },
 en:{
 welcome:'Welcome, Vanessa! 👋',brandTagline:'Prepare. Practice. Pass.',eyebrow:'PHYSICAL THERAPY LICENSURE • FLORIDA',languageLabel:'WEBSITE AND QUESTION LANGUAGE',overall:'Overall',correctMetric:'Correct',incorrectMetric:'Incorrect',answeredMetric:'Answered',topicMusculo:'Musculoskeletal',topicNeuro:'Neuromuscular',topicCardio:'Cardiopulmonary',topicEbp:'EBP',topicPeds:'Pediatrics',otherBack:'Back to home',reviewTitle:'Review questions',reviewText:'Questions you answered incorrectly will appear here once your history is connected to your account.',performanceTitle:'My performance',performanceText:'Your history, scores, and subject progress will be displayed here after Supabase integration.',studyPlanTitle:'Study plan',studyPlanText:'Here you will be able to organize weekly goals, subjects, and study sessions.',glossaryTitle:'Glossary',glossaryText:'This section will contain a glossary of clinical terms in English and Portuguese.',sidebarMotivation:'You’ve got this!',sidebarJourney:'Your Florida PT journey',npteTitle:'NPTE Practice',timerLabel:'Time',subtitle:'Your preparation for physical therapy licensure starts here.',heroTitle:'Let’s achieve this goal together!',heroText:'Study strategically, practice with confidence, and track your progress toward your Florida physical therapy license.',progressTitle:'Your study progress',
-nav:['Home','Dashboard','Practice by topic','Full-length exams','Review questions','My results','Study plan','Glossary'],
+nav:['Home','Dashboard','Practice by topic','Full-length exams','Review questions','My results','Study plan','Glossary','Study Center'],
 areas:'Study areas',npte:'Clinical knowledge, core subjects, and Evidence-Based Practice.',laws:'Florida statutes, regulations, and professional conduct.',start:'▶ Start practice',recent:'🏆 Recent results',noRecent:'No completed practice exams yet',recentInfo:'Your results will appear here',synced:'History will sync when your account is connected',topics:'📊 Study by subject',quick:'⚡ Quick links',full:'◷ Take a full-length practice exam',review:'⟳ Review incorrect questions',plan:'▦ View study plan',stats:'▥ View statistics',language:'🌐 Language',languageHelp:'Use the selector in the sidebar to change the language of the entire platform and its questions.',goal:'🎯 Your goal: earn your Florida physical therapy license!',goalText:'Study smart, track your progress, and get ready for success.',createPlan:'Create study plan →',footer:'PT Exam Prep · Independent study platform · Educational content',correct:'Correct',incorrect:'Incorrect',answered:'Answered',next:'Next question',finish:'Finish',choose:'Please select an answer before continuing.',right:'✓ Correct! ',wrong:'✗ Incorrect. ',result:'Your result: ',back:'Back to home',time:'Time'
 }
 };
@@ -1209,13 +1241,55 @@ function changeLanguages(){
  if(!document.getElementById('quiz').classList.contains('hidden') && current<questions.length)renderQuestion();
  if(!document.getElementById('otherView').classList.contains('hidden')){const title=document.getElementById('otherTitle').textContent;const map={ 'Revisão de questões':'review','Review questions':'review','Meu desempenho':'performance','My performance':'performance','Plano de estudos':'studyPlan','Study plan':'studyPlan','Glossário':'glossary','Glossary':'glossary'};const key=map[title];if(key){const fn={review:showReview,performance:showPerformance,studyPlan:showStudyPlan,glossary:showGlossary}[key];fn();}}
 }
+
+function escapeStudyText(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+let studyMaterialsCache=[];
+async function loadStudyMaterials(){
+ const list=document.getElementById('studyMaterialList');
+ const status=document.getElementById('studyCenterStatus');
+ list.innerHTML='<p>Carregando materiais...</p>';
+ try{
+  const client=window.ptExamSupabase;
+  if(!client) throw new Error('Conexão com a biblioteca indisponível.');
+  const {data,error}=await client.from('study_materials').select('id,title,category,subject,mime_type,file_size_bytes,storage_bucket,storage_path,status').eq('status','ready').order('subject',{ascending:true}).order('title',{ascending:true});
+  if(error) throw error;
+  studyMaterialsCache=data||[];
+  document.getElementById('studyMaterialCount').textContent=studyMaterialsCache.length;
+  renderStudyMaterials();
+  status.textContent='Biblioteca conectada ao Supabase. Os arquivos são privados e abertos por links temporários.';
+ }catch(error){list.innerHTML='<p>Não foi possível carregar a biblioteca: '+escapeStudyText(error.message)+'</p>';status.textContent='Verifique sua conexão e as permissões da conta.';}
+}
+async function renderStudyMaterials(){
+ const list=document.getElementById('studyMaterialList');
+ const query=(document.getElementById('studySearch')?.value||'').trim().toLowerCase();
+ const category=document.getElementById('studyCategory')?.value||'';
+ const rows=studyMaterialsCache.filter(m=>(!category||m.category===category)&&(!query||[m.title,m.subject,m.category].join(' ').toLowerCase().includes(query)));
+ if(!rows.length){list.innerHTML='<p>Nenhum material encontrado para este filtro.</p>';return;}
+ list.innerHTML=rows.map(m=>'<article class="study-material-card"><div class="study-material-meta">'+escapeStudyText(m.category==='FL_LAWS'?'Florida Laws & Rules':'NPTE + EBP')+' · '+escapeStudyText(m.subject||'General')+'</div><h4>'+escapeStudyText(m.title)+'</h4><div class="study-material-meta">'+escapeStudyText((m.mime_type||'Arquivo').replace('application/pdf','PDF').replace('application/vnd.openxmlformats-officedocument.wordprocessingml.document','Word'))+(m.file_size_bytes?' · '+(m.file_size_bytes/1048576).toFixed(1)+' MB':'')+'</div><a href="#" data-material-id="'+escapeStudyText(m.id)+'">Abrir material →</a></article>').join('');
+ list.querySelectorAll('[data-material-id]').forEach(a=>a.addEventListener('click',async ev=>{
+  ev.preventDefault();const material=studyMaterialsCache.find(x=>x.id===a.dataset.materialId);if(!material)return;
+  a.textContent='Preparando acesso...';
+  try{const {data,error}=await window.ptExamSupabase.storage.from(material.storage_bucket||'study-materials').createSignedUrl(material.storage_path,3600);if(error)throw error;window.open(data.signedUrl,'_blank','noopener');a.textContent='Abrir material →';}
+  catch(error){a.textContent='Falha ao abrir';document.getElementById('studyCenterStatus').textContent='Não foi possível abrir este arquivo: '+error.message;}
+ }));
+}
+function showStudyCenter(btn){
+ document.getElementById('globalLanguage').disabled=false;
+ ['dashboard','studentDashboard','quiz','otherView'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+ document.getElementById('studyCenterView').classList.remove('hidden');
+ setActive(btn);
+ loadStudyMaterials();
+}
+document.addEventListener('input',ev=>{if(ev.target?.id==='studySearch')renderStudyMaterials();});
+document.addEventListener('change',ev=>{if(ev.target?.id==='studyCategory')renderStudyMaterials();});
+
 function showOther(title,text,btn){document.getElementById('dashboard').classList.add('hidden');document.getElementById('quiz').classList.add('hidden');document.getElementById('otherView').classList.remove('hidden');document.getElementById('otherTitle').textContent=title;document.getElementById('otherText').textContent=text;setActive(btn)}
 function showReview(btn){const t=translations[uiLang];showOther(t.reviewTitle,t.reviewText,btn)}
 function showPerformance(btn){const t=translations[uiLang];showOther(t.performanceTitle,t.performanceText,btn)}
 function showStudyPlan(btn){const t=translations[uiLang];showOther(t.studyPlanTitle,t.studyPlanText,btn)}
 function showGlossary(btn){const t=translations[uiLang];showOther(t.glossaryTitle,t.glossaryText,btn)}
 changeLanguages();
-window.showDashboard=showDashboard;window.start=start;window.showReview=showReview;window.showPerformance=showPerformance;window.showStudyPlan=showStudyPlan;window.showGlossary=showGlossary;window.nextQuestion=nextQuestion;window.changeLanguages=changeLanguages;
+window.showDashboard=showDashboard;window.showStudyCenter=showStudyCenter;window.start=start;window.showReview=showReview;window.showPerformance=showPerformance;window.showStudyPlan=showStudyPlan;window.showGlossary=showGlossary;window.nextQuestion=nextQuestion;window.changeLanguages=changeLanguages;
 </script>
 
 <!-- Supabase: inicialização do cliente no navegador. A chave Publishable é pública. -->
