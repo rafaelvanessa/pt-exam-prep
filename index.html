@@ -902,9 +902,12 @@ async function start(type, btn) {
 
     document.getElementById('feedback').textContent = 'Carregando questões...';
 
+    isRealExam = type === 'all';
+    const questionCount = isRealExam ? 225 : 25;
+
     const result = await callExamApi('start_attempt', {
-      exam_type: 'NPTE_PRACTICE',
-      question_count: 25,
+      exam_type: isRealExam ? 'NPTE_FULL' : 'NPTE_PRACTICE',
+      question_count: questionCount,
       language: uiLang,
       category: 'NPTE'
     });
@@ -940,7 +943,9 @@ window.currentExamTotal = Number(result.total_questions || 10);
   }
 }
 function renderQuestion(){
- const q=questions[current], t=translations[uiLang];selected=null;document.getElementById('quizTitle').textContent=q.category.en==='Florida Laws & Rules'?'Florida Laws & Rules':translations[uiLang].npteTitle;
+ const q=questions[current], t=translations[uiLang];selected=null;document.getElementById('quizTitle').textContent = isRealExam
+  ? (uiLang === 'en' ? 'NPTE Full-Length Exam' : 'Simulado Completo NPTE')
+  : (q.category.en === 'Florida Laws & Rules' ? 'Florida Laws & Rules' : translations[uiLang].npteTitle);
  
 document.getElementById('question').textContent=(current+1)+'/'+(window.currentExamTotal || questions.length)+' · '+q.question[uiLang];
 
