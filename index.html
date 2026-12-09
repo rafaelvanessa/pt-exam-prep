@@ -869,6 +869,7 @@ areas:'Study areas',npte:'Clinical knowledge, core subjects, and Evidence-Based 
 };
 let uiLang='pt';
 function showDashboard(btn) {
+  document.getElementById('globalLanguage').disabled = false;
   document.getElementById('dashboard').classList.remove('hidden');
   document.getElementById('studentDashboard').classList.add('hidden');
   document.getElementById('quiz').classList.add('hidden');
@@ -877,6 +878,7 @@ function showDashboard(btn) {
 }
 
 function showStudentDashboard(btn) {
+  document.getElementById('globalLanguage').disabled = false;
   document.getElementById('dashboard').classList.add('hidden');
   document.getElementById('studentDashboard').classList.remove('hidden');
   document.getElementById('quiz').classList.add('hidden');
@@ -913,6 +915,7 @@ async function start(type, btn) {
     });
 
     attemptId = result.attempt_id;
+    document.getElementById('globalLanguage').disabled = true;
 window.currentExamTotal = Number(result.total_questions || 10);
     if (!attemptId) {
       throw new Error('A API não retornou o identificador da prova.');
@@ -932,6 +935,7 @@ window.currentExamTotal = Number(result.total_questions || 10);
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
   } catch (error) {
+    document.getElementById('globalLanguage').disabled = false;
     console.error('Erro ao iniciar prova:', error);
 
     clearInterval(timerInterval);
