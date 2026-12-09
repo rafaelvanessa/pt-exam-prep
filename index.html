@@ -102,7 +102,7 @@ main{flex:1;min-width:0;padding:20px 25px 30px}.topbar{display:flex;align-items:
 #quiz{margin-top:18px}.hidden{display:none!important}.quiz-panel{background:white;border:1px solid var(--line);border-radius:17px;padding:22px}.quiz-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.quiz-head h3{margin:0;color:var(--navy)}#question{font-size:17px;line-height:1.6;margin:20px 0}.option{display:block;width:100%;text-align:left;background:#f3f7fd;color:var(--ink);margin:9px 0;border:1px solid var(--line);border-radius:10px;padding:13px}.option.selected{background:#dceaff;border:2px solid var(--blue)}#feedback{white-space:pre-line;line-height:1.6;margin-top:18px}
 footer{text-align:center;color:var(--muted);padding:22px;font-size:11px}
 @media(max-width:1100px){.lower{grid-template-columns:1fr 1fr}.lower .translation{grid-column:span 2}.hero{grid-template-columns:1.4fr 1fr}}
-@media(max-width:760px){.app{display:block}.sidebar{width:100%;padding:10px}.brand{padding:3px 0 12px}.brand-mark{font-size:25px}.brand h1{display:inline;font-size:19px}.brand p{display:none}.nav{display:flex;overflow-x:auto;gap:4px}.nav button{white-space:nowrap;padding:10px;font-size:12px}.nav .ico{width:auto;margin-right:5px}.side-language,.sidebar-bottom{display:none}main{padding:15px 12px}.topbar h2{font-size:22px}.hero{grid-template-columns:1fr}.welcome{min-height:145px;padding:20px}.welcome h3{font-size:23px}.welcome:after{font-size:110px;right:3%}.study-grid{grid-template-columns:1fr}.study-card{min-height:165px}.lower{grid-template-columns:1fr}.lower .translation{grid-column:auto}.goal{align-items:flex-start;flex-direction:column}}
+@media(max-width:760px){.app{display:block}.sidebar{width:100%;padding:10px}.brand{padding:3px 0 12px}.brand-mark{font-size:25px}.brand h1{display:inline;font-size:19px}.brand p{display:none}.nav{display:flex;overflow-x:auto;gap:4px}.nav button{white-space:nowrap;padding:10px;font-size:12px}.nav .ico{width:auto;margin-right:5px}.side-language{display:block;margin:8px 0 0;padding:8px 10px}.side-language label{margin:0 0 5px;font-size:10px}.side-language select{max-width:260px;padding:8px}.sidebar-bottom{display:none}main{padding:15px 12px}.topbar h2{font-size:22px}.hero{grid-template-columns:1fr}.welcome{min-height:145px;padding:20px}.welcome h3{font-size:23px}.welcome:after{font-size:110px;right:3%}.study-grid{grid-template-columns:1fr}.study-card{min-height:165px}.lower{grid-template-columns:1fr}.lower .translation{grid-column:auto}.goal{align-items:flex-start;flex-direction:column}}
 </style>
 
 <style>
@@ -1276,7 +1276,6 @@ async function renderStudyMaterials(){
  }));
 }
 function showStudyCenter(btn){
- document.getElementById('globalLanguage').disabled=false;
  ['dashboard','studentDashboard','quiz','otherView'].forEach(id=>document.getElementById(id).classList.add('hidden'));
  document.getElementById('studyCenterView').classList.remove('hidden');
  setActive(btn);
